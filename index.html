@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>Invers More-Penrose</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+<style>
+    body { background: #e4edfa; font-family: Arial, sans-serif; color: #222; }
+    .container {
+        width: 410px;
+        margin: 40px auto;
+        background: #c1d8f7;
+        padding: 28px;
+        border-radius: 16px;
+        box-shadow: 0 6px 28px rgba(59,70,122,0.08);
+    }
+    h1 { text-align: center; color: #395177; margin-top: 0; font-weight:bold;}
+    h2 { text-align: center; color: #294374; font-weight: bold; margin-bottom: 18px; }
+    .input-area { margin-bottom: 12px; text-align: left; }
+    .label { display: block; margin-top: 10px; font-weight: bold; margin-bottom:3px;}
+    .matrix-table input {
+        width: 45px;
+        text-align: center;
+        background: #e4edfa;
+        border: 1px solid #b2cbe6;
+        color: #285294;
+        border-radius: 6px;
+        padding: 4px;
+    }
+    table.matrix-table {
+        margin: 8px auto;
+        border-collapse: collapse;
+    }
+    table.matrix-table td { padding: 2px; }
+    button {
+        margin: 8px 0;
+        width: 100%;
+        height: 38px;
+        border-radius: 8px;
+        background: #82aee6;
+        color: #fff;
+        font-size: 18px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    button:hover { background: #7fa1d6; }
+    .output {
+        margin-top: 20px;
+        background: #f7fafd;
+        border-radius: 10px;
+        padding: 14px;
+        color: #294374;
+        font-size: 18px;
+        box-shadow: 0 2px 7px rgba(59,70,122,0.07);
+        overflow-x: auto;
+        max-height: 500px;
+    }
+    table.result-table { border-collapse: collapse; margin: 0 auto;}
+    table.result-table td {
+        border: 1px solid #bed6f5;
+        padding: 6px 16px;
+        font-size: 18px;
+        text-align: right;
+        white-space: nowrap;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Invers More-Penrose</h1>
+    <h2>Ben Noble Calculator</h2>
+    <div class="input-area">
+        <label class="label" for="rows">Baris (m):</label>
+        <input type="number" id="rows" min="1" value="2" />
+        <label class="label" for="cols">Kolom (n):</label>
+        <input type="number" id="cols" min="1" value="2" />
+        <button onclick="generateMatrix()">Buat Matriks</button>
+    </div>
+    <form id="matrixForm"></form>
+    <button onclick="computeMoorePenrose()">Hitung Invers Moore-Penrose</button>
+    <div class="output" id="result"></div>
+</div>
+<script>
+function generateMatrix() {
+    const rows = parseInt(document.getElementById('rows').value);
+    const cols = parseInt(document.getElementById('cols').value);
+    let html = '<table class="matrix-table">';
+    for (let i = 0; i < rows; i++) {
+        html += '<tr>';
+        for (let j = 0; j < cols; j++) {
+            html += `<td><input type="number" step="any" id="cell_${i}_${j}" value="0"></td>`;
+        }
+        html += '</tr>';
+    }
+    html += '</table>';
+    document.getElementById("matrixForm").innerHTML = html;
+}
+
+function getMatrix() {
+    const m = parseInt(document.getElementById('rows').value);
+    const n = parseInt(document.getElementById('cols').value);
+    let A = [];
+    for (let i = 0; i < m; i++) {
+        let row = [];
+        for (let j = 0; j < n; j++) {
+            let val = parseFloat(document.getElementById(`cell_${i}_${j}`).value);
+            if (isNaN(val)) val = 0;
+            row.push(val);
+        }
+        A.push(row);
+    }
+    return A;
+}
+
+function printMatrixHTML(M) {
+    let html = '<table class="result-table">';
+    for(let i = 0; i < M.length; i++) {
+        html += '<tr>';
+        for(let j = 0; j < M[0].length; j++)
+            html += `<td>${Number(M[i][j]).toFixed(3)}</td>`;
+        html += '</tr>';
+    }
+    html += '</table>';
+    return html;
+}
+
+function moorePenroseBenNoble(A) {
+    try {
+        const A_plus = math.pinv(A);
+        return '<b>Invers Moore-Penrose:</b><br>' + printMatrixHTML(A_plus);
+    } catch (e) {
+        return '<b>Tidak dapat dihitung: ' + e.message + '</b>';
+    }
+}
+
+function computeMoorePenrose() {
+    const A = getMatrix();
+    const out = moorePenroseBenNoble(A);
+    document.getElementById('result').innerHTML = out;
+}
+
+window.onload = generateMatrix;
+</script>
+</body>
+</html>
