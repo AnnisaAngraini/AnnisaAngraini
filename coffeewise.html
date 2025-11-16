@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoffeeWise – Smart Coffee Health Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --coffee-brown: #4b2e18;
+      --latte-cream: #f2e3ce;
+      --health-green: #4caf50;
+      --alert-yellow: #ffc107;
+      --risk-red: #f44336;
+      --card-radius: 20px;
+      --card-shadow: 0 20px 40px rgba(75, 46, 24, 0.1);
+      --bg: #f9f6f2;
+      --text-dark: #2e1a0e;
+      --text-muted: rgba(46, 26, 14, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      line-height: 1.5;
+      padding: 40px 24px 120px;
+    }
+
+    h1,
+    h2,
+    h3,
+    .section-title {
+      font-family: 'Poppins', sans-serif;
+      color: var(--coffee-brown);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      gap: 40px;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+    }
+
+    .hero p {
+      max-width: 720px;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    section {
+      display: grid;
+      gap: 24px;
+    }
+
+    .cards-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .card {
+      background: #fff;
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      background: rgba(75, 46, 24, 0.08);
+    }
+
+    .progress {
+      height: 14px;
+      border-radius: 10px;
+      background: rgba(76, 175, 80, 0.18);
+      position: relative;
+    }
+
+    .progress::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 70%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--health-green), var(--alert-yellow), var(--risk-red));
+    }
+
+    .health-ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(var(--alert-yellow) 0 65%, rgba(0, 0, 0, 0.08) 65% 100%);
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .health-ring span {
+      display: block;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--coffee-brown);
+    }
+
+    .health-ring strong {
+      display: block;
+      font-size: 1.6rem;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(255, 193, 7, 0.16);
+      color: var(--alert-yellow);
+    }
+
+    .grid-two {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      align-items: start;
+    }
+
+    .half-life-chart,
+    .weekly-chart {
+      height: 220px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(75, 46, 24, 0.15), rgba(242, 227, 206, 0.4));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .half-life-chart::after {
+      content: '';
+      position: absolute;
+      inset: 24px;
+      border: 1px dashed rgba(255, 255, 255, 0.5);
+      border-radius: 12px;
+    }
+
+    .half-life-chart .dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--risk-red);
+      box-shadow: 0 4px 10px rgba(244, 67, 54, 0.3);
+    }
+
+    .dot.dot-1 {
+      top: 60%;
+      left: 18%;
+    }
+
+    .dot.dot-2 {
+      top: 40%;
+      left: 42%;
+    }
+
+    .dot.dot-3 {
+      top: 25%;
+      left: 68%;
+    }
+
+    .weekly-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      align-items: end;
+      gap: 12px;
+      padding: 24px;
+    }
+
+    .weekly-chart span {
+      display: block;
+      height: 60px;
+      border-radius: 10px;
+      background: rgba(76, 175, 80, 0.6);
+      position: relative;
+    }
+
+    .weekly-chart span:nth-child(4),
+    .weekly-chart span:nth-child(5) {
+      height: 140px;
+      background: rgba(255, 193, 7, 0.7);
+    }
+
+    .weekly-chart span:nth-child(6) {
+      height: 180px;
+      background: rgba(244, 67, 54, 0.8);
+    }
+
+    .weekly-chart span::after {
+      content: attr(data-day);
+      position: absolute;
+      bottom: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .list-item .badge {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(75, 46, 24, 0.1);
+      font-weight: 600;
+      color: var(--coffee-brown);
+    }
+
+    .list-item strong {
+      font-family: 'Poppins', sans-serif;
+      display: block;
+      color: var(--coffee-brown);
+    }
+
+    .nutrition-card {
+      border-left: 6px solid var(--risk-red);
+    }
+
+    .nutrition-card .label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(244, 67, 54, 0.18);
+      color: var(--risk-red);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .flow {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .flow-step {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(75, 46, 24, 0.08);
+      display: grid;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      body {
+        padding: 24px 16px 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="chip">CoffeeWise – Smart Coffee Health Assistant</div>
+      <h1>Kendalikan Konsumsi Kopi Anda dengan Lebih Cerdas</h1>
+      <p>
+        CoffeeWise membantu Anda memantau asupan kafein, mempersonalisasi rekomendasi kopi, dan menjaga keseimbangan tubuh agar tetap produktif tanpa efek samping.
+      </p>
+    </header>
+
+    <section aria-labelledby="tujuan">
+      <h2 id="tujuan" class="section-title">Tujuan Aplikasi</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">☕</div>
+            <h3>Asupan Aman</h3>
+          </div>
+          <p>Menghitung konsumsi kafein harian yang aman sesuai profil tubuh.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">🧠</div>
+            <h3>Rekomendasi Kontekstual</h3>
+          </div>
+          <p>Menyarankan waktu minum kopi optimal berdasarkan tidur, stres, dan jadwal belajar.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">🎓</div>
+            <h3>Edukasi Kafein</h3>
+          </div>
+          <p>Mengedukasi batas aman kafein, gula, kalori, dan jenis kopi.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">❤️</div>
+            <h3>Kurangi Risiko</h3>
+          </div>
+          <p>Mengurangi efek samping seperti jantung berdebar, gangguan tidur, dan kecemasan.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="dashboard">
+      <h2 id="dashboard" class="section-title">Dashboard Utama</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">📈</div>
+            <h3>Daily Caffeine Intake</h3>
+          </div>
+          <h1>220 mg</h1>
+          <div class="progress" aria-hidden="true"></div>
+          <p>Zona: hijau → kuning → merah</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">🛡️</div>
+            <h3>Daily Coffee Health Score</h3>
+          </div>
+          <div class="health-ring">
+            <span><strong>Waspada</strong>260 mg</span>
+          </div>
+          <p>Indikator warna berdasarkan status konsumsi.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">😴</div>
+            <h3>Stress & Sleep Status</h3>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <div class="badge">🙂</div>
+              <div>
+                <strong>Stress Level</strong>
+                <p>Skala 4 — stabil.</p>
+              </div>
+            </div>
+            <div class="list-item">
+              <div class="badge">🛏️</div>
+              <div>
+                <strong>Jam Tidur</strong>
+                <p>7 jam 30 menit.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="calculator">
+      <h2 id="calculator" class="section-title">Caffeine Intake Calculator</h2>
+      <div class="grid-two">
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">⚙️</div>
+            <h3>Input Konsumsi Kopi</h3>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <div class="badge">1</div>
+              <div>
+                <strong>Jenis Kopi</strong>
+                <p>Dropdown: latte, americano, cold brew, dsb.</p>
+              </div>
+            </div>
+            <div class="list-item">
+              <div class="badge">2</div>
+              <div>
+                <strong>Ukuran Gelas</strong>
+                <p>Slider 150–500 ml dengan indikator kafein.</p>
+              </div>
+            </div>
+            <div class="list-item">
+              <div class="badge">3</div>
+              <div>
+                <strong>Tambahan</strong>
+                <p>Dropdown gula, syrup, susu, kopi modern.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">📊</div>
+            <h3>Output Grafik</h3>
+          </div>
+          <p>Grafik garis “Sisa kafein dalam tubuh (mg)” selama 12 jam.</p>
+          <div class="card" style="background: rgba(76, 175, 80, 0.12);">
+            <strong>Kopi Latte 250 ml</strong>
+            <p>✓ Kafein: 85 mg</p>
+            <p>✓ Gula: 32 gram</p>
+            <p>✓ Kalori: 180 kcal</p>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <div class="badge">✓</div>
+              <div>Total kafein masuk</div>
+            </div>
+            <div class="list-item">
+              <div class="badge">✓</div>
+              <div>Batas aman hari ini</div>
+            </div>
+            <div class="list-item">
+              <div class="badge">✓</div>
+              <div>Estimasi hilangnya 50% (half-life)</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="score">
+      <h2 id="score" class="section-title">Daily Coffee Health Score</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">🧮</div>
+            <h3>Skor Otomatis</h3>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+            <thead>
+              <tr style="text-align: left; color: var(--text-muted);">
+                <th>Skor</th>
+                <th>Rentang</th>
+                <th>Warna</th>
+                <th>Arti</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sehat</td>
+                <td>0–200 mg</td>
+                <td style="color: var(--health-green);">Hijau</td>
+                <td>Aman</td>
+              </tr>
+              <tr>
+                <td>Waspada</td>
+                <td>200–400 mg</td>
+                <td style="color: var(--alert-yellow);">Kuning</td>
+                <td>Batasi konsumsi</td>
+              </tr>
+              <tr>
+                <td>Berlebihan</td>
+                <td>&gt;400 mg</td>
+                <td style="color: var(--risk-red);">Merah</td>
+                <td>Risiko tinggi</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+        <article class="card" style="align-items: center; text-align: center;">
+          <div class="card-header" style="justify-content: center;">
+            <div class="icon">🏅</div>
+            <h3>Status Hari Ini</h3>
+          </div>
+          <div class="health-ring">
+            <span><strong>Waspada</strong>260 mg</span>
+          </div>
+          <p>Batas konsumsi tercapai 65% dari limit 400 mg.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="personalized">
+      <h2 id="personalized" class="section-title">Personalized Coffee Recommendation</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">⚠️</div>
+            <h3>Stress Tinggi</h3>
+          </div>
+          <p>Stress Anda tinggi hari ini. Hindari kopi setelah pukul 18.00.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">😴</div>
+            <h3>Tidur Kurang</h3>
+          </div>
+          <p>Anda tidur hanya 4 jam. Batas kopi hari ini: 1 gelas.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">📚</div>
+            <h3>Fokus Belajar</h3>
+          </div>
+          <p>Anda ada ujian pukul 9. Minumlah kopi 90 menit sebelumnya.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="half-life">
+      <h2 id="half-life" class="section-title">Caffeine Half-Life Tracker</h2>
+      <div class="grid-two">
+        <article class="card">
+          <div class="half-life-chart" role="img" aria-label="Visualisasi half-life kafein">
+            <div class="dot dot-1"></div>
+            <div class="dot dot-2"></div>
+            <div class="dot dot-3"></div>
+          </div>
+          <p>Kafein akan hilang sepenuhnya pukul 23:45.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">🕒</div>
+            <h3>Insight Half-Life</h3>
+          </div>
+          <ul class="list" style="list-style: none;">
+            <li>Kadar kafein turun 50% setiap 5 jam rata-rata.</li>
+            <li>Titik merah menunjukkan gelas kopi yang dikonsumsi.</li>
+            <li>Estimasi nol kafein membantu jadwal tidur.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="alternatif">
+      <h2 id="alternatif" class="section-title">Healthy Alternative Suggestion</h2>
+      <div class="cards-grid">
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">🍵</div>
+            <h3>Pilihan Lebih Ringan</h3>
+          </div>
+          <p>Jika konsumsi berlebihan:</p>
+          <ul class="list" style="list-style: none;">
+            <li>❗ Ganti dengan: Teh chamomile</li>
+            <li>❗ Tips fokus: Box breathing 4–4–4–4</li>
+            <li>❗ Minuman pengganti: Coklat panas rendah gula</li>
+          </ul>
+        </article>
+        <article class="card nutrition-card">
+          <div class="card-header">
+            <div class="icon">🍯</div>
+            <h3>Sugar & Calories Warning</h3>
+          </div>
+          <div class="label">Tidak Sehat 🔴</div>
+          <h3>Aren Latte – 350 ml</h3>
+          <p>Gula: 40 gram ❗ (Tinggi)</p>
+          <p>Kalori: 220 kcal</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="weekly">
+      <h2 id="weekly" class="section-title">Weekly Coffee Report</h2>
+      <div class="grid-two">
+        <article class="card">
+          <div class="weekly-chart" role="img" aria-label="Grafik batang konsumsi kopi per hari">
+            <span data-day="Sen"></span>
+            <span data-day="Sel"></span>
+            <span data-day="Rab"></span>
+            <span data-day="Kam"></span>
+            <span data-day="Jum"></span>
+            <span data-day="Sab"></span>
+            <span data-day="Min"></span>
+          </div>
+          <p>Grafik seperti Google Fit menampilkan jumlah kopi per hari.</p>
+        </article>
+        <article class="card">
+          <div class="card-header">
+            <div class="icon">💡</div>
+            <h3>Insight Otomatis</h3>
+          </div>
+          <ul class="list" style="list-style: none;">
+            <li>📈 Anda minum kopi 40% lebih banyak minggu ini.</li>
+            <li>📚 Peningkatan terbesar terjadi saat minggu ujian.</li>
+            <li>🌙 30% kopi diminum setelah pukul 19.00 → risiko insomnia.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="flow">
+      <h2 id="flow" class="section-title">Desain Alur Aplikasi</h2>
+      <div class="flow">
+        <div class="flow-step">
+          <strong>Home Screen</strong>
+          <p>Total kafein hari ini, skor kesehatan, rekomendasi singkat.</p>
+        </div>
+        <div class="flow-step">
+          <strong>Add Coffee</strong>
+          <p>Pilih jenis → ukuran → gula → catat & lihat grafik half-life.</p>
+        </div>
+        <div class="flow-step">
+          <strong>Health Score</strong>
+          <p>Status harian, insight mingguan, laporan bulanan.</p>
+        </div>
+        <div class="flow-step">
+          <strong>Settings</strong>
+          <p>Atur target jam tidur, batas medis, preferensi kopi.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
